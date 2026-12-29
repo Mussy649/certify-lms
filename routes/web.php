@@ -25,6 +25,7 @@ use App\Http\Controllers\MockExamQuestionController;
 use App\Http\Controllers\MockExamSessionController;
 use App\Http\Controllers\MockExamSessionMonitorController;
 use App\Http\Controllers\PartController;
+use App\Http\Controllers\QaReplyController;
 use App\Http\Controllers\QaThreadController;
 use App\Http\Controllers\QuestionCategoryController;
 use App\Http\Controllers\QuizHistoryController;
@@ -446,6 +447,21 @@ Route::middleware(['auth', 'role:student,coach', 'active-learning'])->group(func
         ->name('qa-board.index');
     Route::get('qa-board/{thread}', [QaThreadController::class, 'show'])
         ->name('qa-board.show');
+});
+
+// ============================================================
+// 受講生・コーチ共有 — 質問掲示板の回答
+// scopeBindings で URL の質問に属さない回答を 404 にする
+// ============================================================
+Route::middleware(['auth', 'role:student,coach', 'active-learning'])->scopeBindings()->group(function () {
+    Route::post('qa-board/{thread}/replies', [QaReplyController::class, 'store'])
+        ->name('qa-board.replies.store');
+    Route::get('qa-board/{thread}/replies/{reply}/edit', [QaReplyController::class, 'edit'])
+        ->name('qa-board.replies.edit');
+    Route::patch('qa-board/{thread}/replies/{reply}', [QaReplyController::class, 'update'])
+        ->name('qa-board.replies.update');
+    Route::delete('qa-board/{thread}/replies/{reply}', [QaReplyController::class, 'destroy'])
+        ->name('qa-board.replies.destroy');
 });
 
 // ============================================================

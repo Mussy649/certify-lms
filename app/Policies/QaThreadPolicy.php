@@ -7,8 +7,10 @@ namespace App\Policies;
 use App\Enums\CertificationStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\Certification;
 use App\Models\QaThread;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * 質問掲示板の質問に対する認可ポリシー。
@@ -30,19 +32,27 @@ class QaThreadPolicy
         };
     }
 
+    /**
+     * @throws ModelNotFoundException 質問の取得後に資格が削除された(質問がある資格は削除できないため、質問も消えている)
+     */
     public function view(User $auth, QaThread $thread): bool
     {
         if ($auth->role === UserRole::Admin) {
             return true;
         }
 
-        if ($auth->status !== UserStatus::InProgress
-            || $thread->certification->status !== CertificationStatus::Published) {
+        if ($auth->status !== UserStatus::InProgress) {
+            return false;
+        }
+
+        $certification = $thread->certification ?? throw (new ModelNotFoundException)->setModel(Certification::class);
+
+        if ($certification->status !== CertificationStatus::Published) {
             return false;
         }
 
         return $auth->role === UserRole::Student
-            || $thread->certification->coaches->contains('id', $auth->id);
+            || $certification->coaches->contains('id', $auth->id);
     }
 
     public function create(User $auth): bool

@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\QaReply;
 use App\Models\QaThread;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * 質問掲示板の回答に対する認可ポリシー。回答の閲覧可否は親質問の QaThreadPolicy::view に従う。
@@ -36,11 +37,18 @@ class QaReplyPolicy
 
     /**
      * 他人の回答では親質問を読み込まないよう、投稿者の判定を先に行う。
+     * 親質問は読み込み済みなら再利用する。
+     *
+     * @throws ModelNotFoundException 回答の取得後に親質問が削除された(403 ではなく 404 にする)
      */
     private function isOwnReply(User $auth, QaReply $reply): bool
     {
-        return $reply->user_id === $auth->id
-            && $auth->role !== UserRole::Admin
-            && $this->threadPolicy->view($auth, $reply->thread);
+        if ($reply->user_id !== $auth->id || $auth->role === UserRole::Admin) {
+            return false;
+        }
+
+        $thread = $reply->thread ?? throw (new ModelNotFoundException)->setModel(QaThread::class);
+
+        return $this->threadPolicy->view($auth, $thread);
     }
 }

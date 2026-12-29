@@ -37,9 +37,17 @@ trait LocksQaThread
 
         // 質問がある資格は削除できないため、質問を取得できた場合は資格も存在する
         if ($certification?->status !== CertificationStatus::Published) {
-            throw QaThreadCertificationUnavailableException::forOperation();
+            throw $this->unavailableCertification();
         }
 
         return $locked->setRelation('certification', $certification);
+    }
+
+    /**
+     * 資格が公開中でない場合の例外。回答の操作では LocksThreadForReply が上書きする。
+     */
+    private function unavailableCertification(): QaThreadCertificationUnavailableException
+    {
+        return QaThreadCertificationUnavailableException::forOperation();
     }
 }
