@@ -4,6 +4,11 @@
 --}}
 @php
     $customMessage = isset($exception) ? trim($exception->getMessage()) : '';
+
+    // Policy / FormRequest の拒否には Laravel 標準の英文が入るため、既定の日本語説明文に置き換える
+    if ($customMessage === 'This action is unauthorized.') {
+        $customMessage = '';
+    }
 @endphp
 
 @include('errors._layout', [
