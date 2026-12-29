@@ -3,6 +3,12 @@
 @section('title', '質問を編集')
 
 @section('content')
+    @php
+        // 配列などの不正な入力は再表示せず、保存済みの値を表示する
+        $titleValue = is_string(old('title')) ? old('title') : $thread->title;
+        $bodyValue = is_string(old('body')) ? old('body') : $thread->body;
+    @endphp
+
     {{-- 質問編集フォーム。資格は変更不可（バッジ表示のみ）、タイトル + 本文を更新。@method('PATCH') で更新リクエストにする --}}
     <x-breadcrumb :items="[
         ['label' => 'ダッシュボード', 'href' => route('dashboard.index')],
@@ -33,7 +39,7 @@
             <x-form.input
                 name="title"
                 label="タイトル"
-                :value="old('title', $thread->title)"
+                :value="$titleValue"
                 :error="$errors->first('title')"
                 :required="true"
                 hint="200 文字以内"
@@ -44,7 +50,7 @@
                 name="body"
                 label="本文"
                 :rows="10"
-                :value="old('body', $thread->body)"
+                :value="$bodyValue"
                 :error="$errors->first('body')"
                 :maxlength="5000"
                 :required="true"

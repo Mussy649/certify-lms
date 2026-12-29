@@ -3,6 +3,13 @@
 @section('title', '質問を投稿')
 
 @section('content')
+    @php
+        // 配列などの不正な入力は再表示しない。選択肢にない資格は未選択に戻す(残すと先頭の資格が選ばれてしまう)
+        $oldTitle = is_string(old('title')) ? old('title') : null;
+        $oldBody = is_string(old('body')) ? old('body') : null;
+        $oldCertificationId = $certifications->contains('id', old('certification_id')) ? old('certification_id') : null;
+    @endphp
+
     {{-- 質問投稿フォーム。資格セレクト + タイトル + 本文の入力欄で構成 --}}
     <x-breadcrumb :items="[
         ['label' => 'ダッシュボード', 'href' => route('dashboard.index')],
@@ -25,7 +32,7 @@
                 name="certification_id"
                 label="資格"
                 :options="$certifications->pluck('name', 'id')->toArray()"
-                :value="old('certification_id')"
+                :value="$oldCertificationId"
                 :error="$errors->first('certification_id')"
                 placeholder="公開中の資格から選択"
                 :required="true"
@@ -35,7 +42,7 @@
             <x-form.input
                 name="title"
                 label="タイトル"
-                :value="old('title')"
+                :value="$oldTitle"
                 :error="$errors->first('title')"
                 placeholder="例: 2 分探索木の平均比較回数のオーダーがイメージできません"
                 :required="true"
@@ -47,7 +54,7 @@
                 name="body"
                 label="本文"
                 :rows="10"
-                :value="old('body')"
+                :value="$oldBody"
                 :error="$errors->first('body')"
                 :maxlength="5000"
                 :required="true"
