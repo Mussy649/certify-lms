@@ -32,7 +32,7 @@
                         <p class="text-sm font-semibold text-ink-900 line-clamp-2">{{ $thread->title }}</p>
                         <div class="text-[11px] text-ink-500 mt-1.5 flex gap-2 items-center">
                             <x-badge variant="gray" size="sm">{{ $thread->certification->name }}</x-badge>
-                            <span>{{ $thread->created_at->diffForHumans() }} · {{ $thread->user->name }}</span>
+                            <span>{{ $thread->created_at->diffForHumans() }} · {{ $thread->user?->name ?? '不明' }}</span>
                         </div>
                     </a>
                 </li>

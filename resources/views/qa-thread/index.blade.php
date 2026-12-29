@@ -9,7 +9,7 @@
         $isAdminContext = request()->routeIs('admin.*');
         $indexRoute = $isAdminContext ? 'admin.qa-board.index' : 'qa-board.index';
         $showRoute = $isAdminContext ? 'admin.qa-board.show' : 'qa-board.show';
-        $canPost = $viewer?->can('create', \App\Models\QaThread::class) ?? false;
+        $canPost = Route::has('qa-board.create') && ($viewer?->can('create', \App\Models\QaThread::class) ?? false);
     @endphp
 
     <x-breadcrumb :items="[

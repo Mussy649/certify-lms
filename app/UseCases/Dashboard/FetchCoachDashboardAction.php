@@ -15,6 +15,7 @@ use App\Models\QaThread;
 use App\Models\User;
 use App\Services\ChatUnreadCountService;
 use App\UseCases\Dashboard\ViewModels\CoachDashboardViewModel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
@@ -63,8 +64,8 @@ final class FetchCoachDashboardAction
             todayAndTomorrowMeetings: $todayAndTomorrowMeetings,
             unreadChatCount: $this->safe(fn () => $this->chatUnread->roomCountForUser($coach)),
             recentUnreadChatRooms: $this->safe(fn () => $this->fetchRecentUnreadChatRooms($coach)),
-            unansweredQaCount: $this->safe(fn () => $this->fetchUnansweredQaCount($coachingCertificationIds)),
-            recentQaThreads: $this->safe(fn () => $this->fetchRecentUnansweredQaThreads($coachingCertificationIds)),
+            unansweredQaCount: $this->safe(fn () => $this->fetchUnansweredQaCount($coach)),
+            recentQaThreads: $this->safe(fn () => $this->fetchRecentUnansweredQaThreads($coach)),
         );
     }
 
@@ -88,45 +89,47 @@ final class FetchCoachDashboardAction
             ->values();
     }
 
-    /**
-     * @param array<int, string> $certificationIds
-     */
-    private function fetchUnansweredQaCount(array $certificationIds): int
+    private function fetchUnansweredQaCount(User $coach): int
     {
         // 質問掲示板ルートが未登録の環境では集計しない（機能未提供時の防御、件数 0）
         if (! Route::has('qa-board.index')) {
             return 0;
         }
 
-        return QaThread::query()
-            ->whereIn('certification_id', $certificationIds)
-            ->where('status', QaThreadStatus::Open)
-            ->whereDoesntHave('replies')
-            ->count();
+        return $this->unansweredQaQuery($coach)->count();
     }
 
     /**
-     * 担当資格スコープの未回答 Q&A スレッド上位 5 件を新着順で返す。
-     *
-     * @param array<int, string> $certificationIds
+     * 担当する公開資格の未回答 Q&A スレッド上位 5 件を新着順で返す。
      *
      * @return Collection<int, QaThread>
      */
-    private function fetchRecentUnansweredQaThreads(array $certificationIds): Collection
+    private function fetchRecentUnansweredQaThreads(User $coach): Collection
     {
         // 質問掲示板ルートが未登録の環境では空一覧を返す（機能未提供時の防御）
         if (! Route::has('qa-board.index')) {
             return collect();
         }
 
-        return QaThread::query()
-            ->whereIn('certification_id', $certificationIds)
-            ->where('status', QaThreadStatus::Open)
-            ->whereDoesntHave('replies')
+        return $this->unansweredQaQuery($coach)
             ->with(['user', 'certification'])
-            ->latest()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->limit(5)
             ->get()
             ->values();
+    }
+
+    /**
+     * 件数と一覧で共通の「未回答」条件(閲覧可能 + 未解決 + 回答 0 件)。
+     *
+     * @return Builder<QaThread>
+     */
+    private function unansweredQaQuery(User $coach): Builder
+    {
+        return QaThread::query()
+            ->visibleTo($coach)
+            ->where('status', QaThreadStatus::Open)
+            ->whereDoesntHave('replies');
     }
 }

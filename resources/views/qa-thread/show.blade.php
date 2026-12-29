@@ -12,10 +12,10 @@
         $indexRoute = $isAdminContext ? 'admin.qa-board.index' : 'qa-board.index';
         $destroyRoute = $isAdminContext ? 'admin.qa-board.destroy' : 'qa-board.destroy';
         $isResolved = $thread->status === QaThreadStatus::Resolved;
-        $canUpdate = $viewer?->can('update', $thread) ?? false;
-        $canDelete = $viewer?->can('delete', $thread) ?? false;
-        $canResolve = ! $isResolved && ($viewer?->can('resolve', $thread) ?? false);
-        $canUnresolve = $isResolved && ($viewer?->can('unresolve', $thread) ?? false);
+        $canUpdate = Route::has('qa-board.edit') && ($viewer?->can('update', $thread) ?? false);
+        $canDelete = Route::has($destroyRoute) && ($viewer?->can('delete', $thread) ?? false);
+        $canResolve = ! $isResolved && Route::has('qa-board.resolve') && ($viewer?->can('resolve', $thread) ?? false);
+        $canUnresolve = $isResolved && Route::has('qa-board.unresolve') && ($viewer?->can('unresolve', $thread) ?? false);
         $replies = $thread->replies;
     @endphp
 

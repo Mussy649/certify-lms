@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\QaThreadStatus;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Database\Factories\QaThreadFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * 投稿者が退会(SoftDelete)しても質問は残り、user リレーションは null になる。
  *
  * 関連: User(質問者) / Certification / QaReply
+ * scope: visibleTo(User)(admin = 全件 / coach = 担当する公開資格 / student = 公開資格)
  */
 class QaThread extends Model
 {
@@ -60,5 +64,31 @@ class QaThread extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(QaReply::class);
+    }
+
+    /**
+     * 閲覧者が見られる質問に絞り込む。条件は QaThreadPolicy::view と揃える。
+     *
+     * @param Builder<QaThread> $query
+     *
+     * @return Builder<QaThread>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->role === UserRole::Admin) {
+            return $query;
+        }
+
+        if ($user->status !== UserStatus::InProgress) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('certification', function (Builder $certification) use ($user): void {
+            $certification->published();
+
+            if ($user->role === UserRole::Coach) {
+                $certification->assignedTo($user);
+            }
+        });
     }
 }
