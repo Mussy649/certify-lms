@@ -65,7 +65,10 @@ class DisplayTest extends TestCase
         $this->actingAs(User::factory()->student()->create())->get(route('qa-board.show', $thread))
             ->assertDontSee($edit)->assertDontSee('この回答を削除しますか')->assertSee($store);
         $this->actingAs(User::factory()->admin()->create())->get(route('admin.qa-board.show', $thread))
-            ->assertDontSee($edit)->assertDontSee('この回答を削除しますか')->assertDontSee($store);
+            ->assertDontSee($edit)->assertDontSee($store)
+            ->assertSee('action="'.route('admin.qa-board.replies.destroy', $this->params($reply)).'"', false)
+            ->assertSee('この回答を削除しますか')
+            ->assertDontSee('action="'.route('qa-board.replies.destroy', $this->params($reply)).'"', false);
     }
 
     public function test_queries_do_not_grow_with_the_number_of_replies(): void

@@ -12,6 +12,7 @@ use App\Http\Requests\QaThread\UpdateRequest;
 use App\Models\Certification;
 use App\Models\QaThread;
 use App\UseCases\QaThread\DestroyAction;
+use App\UseCases\QaThread\DestroyAsAdminAction;
 use App\UseCases\QaThread\IndexAction;
 use App\UseCases\QaThread\ResolveAction;
 use App\UseCases\QaThread\ShowAction;
@@ -23,8 +24,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * 質問掲示板の Controller。閲覧は一般用(受講生 / コーチ)と管理者用のルートで共用し、
- * 投稿・編集・削除・解決状態の変更は質問者本人(受講生)のルートだけで提供する。
+ * 質問掲示板の Controller。閲覧は一般用(受講生 / コーチ)と管理者用のルートで共用する。
+ * 投稿・編集・解決状態の変更は質問者本人(受講生)だけに提供し、削除は本人用と管理者用でルートと Action を分ける。
  */
 class QaThreadController extends Controller
 {
@@ -100,6 +101,17 @@ class QaThreadController extends Controller
 
         return redirect()
             ->route('qa-board.index')
+            ->with('success', '質問を削除しました。');
+    }
+
+    public function destroyAsAdmin(QaThread $thread, DestroyAsAdminAction $action): RedirectResponse
+    {
+        $this->authorize('delete', $thread);
+
+        $action($thread);
+
+        return redirect()
+            ->route('admin.qa-board.index')
             ->with('success', '質問を削除しました。');
     }
 

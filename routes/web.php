@@ -465,13 +465,18 @@ Route::middleware(['auth', 'role:student,coach', 'active-learning'])->scopeBindi
 });
 
 // ============================================================
-// 管理者専用 — 質問掲示板モデレーション (閲覧)
+// 管理者専用 — 質問掲示板モデレーション (閲覧 / 削除)
+// scopeBindings で URL の質問に属さない回答を 404 にする
 // ============================================================
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->scopeBindings()->group(function () {
     Route::get('qa-board', [QaThreadController::class, 'index'])
         ->name('admin.qa-board.index');
     Route::get('qa-board/{thread}', [QaThreadController::class, 'show'])
         ->name('admin.qa-board.show');
+    Route::delete('qa-board/{thread}', [QaThreadController::class, 'destroyAsAdmin'])
+        ->name('admin.qa-board.destroy');
+    Route::delete('qa-board/{thread}/replies/{reply}', [QaReplyController::class, 'destroyAsAdmin'])
+        ->name('admin.qa-board.replies.destroy');
 });
 
 // ============================================================

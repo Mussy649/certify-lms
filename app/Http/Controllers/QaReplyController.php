@@ -9,6 +9,7 @@ use App\Http\Requests\QaReply\UpdateRequest;
 use App\Models\QaReply;
 use App\Models\QaThread;
 use App\UseCases\QaReply\DestroyAction;
+use App\UseCases\QaReply\DestroyAsAdminAction;
 use App\UseCases\QaReply\StoreAction;
 use App\UseCases\QaReply\UpdateAction;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * 質問掲示板の回答 Controller(受講生 / コーチ用)。URL の質問に属さない回答はルートの scopeBindings で 404 になる。
+ * 質問掲示板の回答 Controller。投稿・編集は受講生 / コーチ用で、削除は本人用と管理者用でルートと Action を分ける。
+ * URL の質問に属さない回答はルートの scopeBindings で 404 になる。
  */
 class QaReplyController extends Controller
 {
@@ -57,6 +59,17 @@ class QaReplyController extends Controller
 
         return redirect()
             ->route('qa-board.show', $thread)
+            ->with('success', '回答を削除しました。');
+    }
+
+    public function destroyAsAdmin(QaThread $thread, QaReply $reply, DestroyAsAdminAction $action): RedirectResponse
+    {
+        $this->authorize('delete', $reply);
+
+        $action($thread, $reply);
+
+        return redirect()
+            ->route('admin.qa-board.show', $thread)
             ->with('success', '回答を削除しました。');
     }
 }
