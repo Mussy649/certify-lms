@@ -467,8 +467,9 @@ Route::middleware(['auth', 'role:student,coach', 'active-learning'])->scopeBindi
 // ============================================================
 // 管理者専用 — 質問掲示板モデレーション (閲覧 / 削除)
 // scopeBindings で URL の質問に属さない回答を 404 にする
+// 管理者以外には対象を検索する前に 403 を返す(404 との違いで存在を推測させない)
 // ============================================================
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->scopeBindings()->group(function () {
+Route::middleware(['auth', 'role-before-bindings:admin'])->prefix('admin')->scopeBindings()->group(function () {
     Route::get('qa-board', [QaThreadController::class, 'index'])
         ->name('admin.qa-board.index');
     Route::get('qa-board/{thread}', [QaThreadController::class, 'show'])
