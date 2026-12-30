@@ -1,6 +1,8 @@
 {{-- 回答投稿フォーム。回答できないユーザー（管理者など）には案内メッセージを表示 --}}
 @php
-    $canReply = auth()->user()?->can('create', [\App\Models\QaReply::class, $thread]) ?? false;
+    // 配列などの不正な入力は再表示しない
+    $oldBody = is_string(old('body')) ? old('body') : null;
+    $canReply = Route::has('qa-board.replies.store') && (auth()->user()?->can('create', [\App\Models\QaReply::class, $thread]) ?? false);
 @endphp
 
 @if ($canReply)
@@ -11,7 +13,7 @@
                 name="body"
                 label="回答を投稿"
                 :rows="5"
-                :value="old('body')"
+                :value="$oldBody"
                 :error="$errors->first('body')"
                 :maxlength="5000"
                 :required="true"

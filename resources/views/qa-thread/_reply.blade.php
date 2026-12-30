@@ -7,10 +7,10 @@
     // 回答 1 件分の表示ブロック（$reply を受け取る）
     $viewer = auth()->user();
     $isAuthor = $viewer !== null && $reply->user_id === $viewer->id;
-    $canUpdate = $viewer?->can('update', $reply) ?? false;
-    $canDelete = $viewer?->can('delete', $reply) ?? false;
     $isAdminContext ??= request()->routeIs('admin.*');
     $destroyRoute = $isAdminContext ? 'admin.qa-board.replies.destroy' : 'qa-board.replies.destroy';
+    $canUpdate = Route::has('qa-board.replies.edit') && ($viewer?->can('update', $reply) ?? false);
+    $canDelete = Route::has($destroyRoute) && ($viewer?->can('delete', $reply) ?? false);
 @endphp
 
 <article id="reply-{{ $reply->id }}" class="bg-surface-raised border border-subtle rounded-2xl px-5 py-4">

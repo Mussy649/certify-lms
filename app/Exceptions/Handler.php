@@ -71,6 +71,21 @@ class Handler extends ExceptionHandler
             return redirect()->back()->with('error', $e->getMessage());
         });
 
+        // 質問掲示板の JSON の 403 / 404 は、Model 名や ID を含み得る例外メッセージを返さず、エラー画面の見出しに揃える。
+        $this->renderable(function (HttpException $e, Request $request) {
+            if (! $request->expectsJson() || ! $request->routeIs('qa-board.*', 'admin.qa-board.*')) {
+                return null;
+            }
+
+            $message = match ($e->getStatusCode()) {
+                403 => 'アクセス権限がありません',
+                404 => 'ページが見つかりません',
+                default => null,
+            };
+
+            return $message === null ? null : response()->json(['message' => $message], $e->getStatusCode(), $e->getHeaders());
+        });
+
         // 運用エクスポート API (`/api/*`) のレート制限超過は常に JSON で返す。
         $this->renderable(function (ThrottleRequestsException $e, Request $request) {
             if (! $request->is('api/*')) {

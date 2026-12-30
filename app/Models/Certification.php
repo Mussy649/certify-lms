@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * 資格マスタを表す Model。受講生カタログ・admin マスタ管理・修了証発行・教材階層の親として参照される。
  *
- * 関連: CertificationCategory / Part(教材) / MockExam(模試) / Enrollment(受講登録) / Certificate(修了証) / User(担当コーチ via certification_coach_assignments)
+ * 関連: CertificationCategory / Part(教材) / MockExam(模試) / Enrollment(受講登録) / Certificate(修了証) / User(担当コーチ via certification_coach_assignments) / QaThread(質問掲示板)
  * scope: published / assignedTo(User) / forUser(User)(admin = 全件 / coach = 担当のみ) / keyword(?string)(資格名のみ部分一致)
  */
 class Certification extends Model
@@ -127,6 +127,14 @@ class Certification extends Model
     public function mockExams(): HasMany
     {
         return $this->hasMany(MockExam::class);
+    }
+
+    /**
+     * @return HasMany<QaThread, $this>
+     */
+    public function qaThreads(): HasMany
+    {
+        return $this->hasMany(QaThread::class);
     }
 
     public function scopePublished(Builder $query): Builder

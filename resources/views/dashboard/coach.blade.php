@@ -65,10 +65,12 @@
             ])
 
             @if (Route::has('qa-board.index'))
-                @include('dashboard._partials.coach.qa-thread-summary', [
-                    'threads' => $viewModel->recentQaThreads,
-                    'totalCount' => $viewModel->unansweredQaCount,
-                ])
+                @can('viewAny', \App\Models\QaThread::class)
+                    @include('dashboard._partials.coach.qa-thread-summary', [
+                        'threads' => $viewModel->recentQaThreads,
+                        'totalCount' => $viewModel->unansweredQaCount,
+                    ])
+                @endcan
             @endif
 
             <x-card padding="md">

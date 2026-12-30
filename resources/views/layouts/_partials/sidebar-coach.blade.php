@@ -10,7 +10,9 @@
 
     <x-nav.section title="対応" :routes="['coach.chat.index', 'qa-board.index', 'coach.meetings.index', 'settings.availability.index']" />
     <x-nav.item route="coach.chat.index" icon="chat-bubble-left-right" label="chat 対応" :badge="$sidebarBadges['unattendedChat'] ?? 0" :active="request()->routeIs('coach.chat.*', 'chat.*')" />
-    <x-nav.item route="qa-board.index" icon="question-mark-circle" label="質問対応" />
+    @can('viewAny', \App\Models\QaThread::class)
+        <x-nav.item route="qa-board.index" icon="question-mark-circle" label="質問対応" />
+    @endcan
     <x-nav.item route="coach.meetings.index" icon="calendar-days" label="面談管理" :active="request()->routeIs('coach.meetings.*', 'meetings.*')" />
     <x-nav.item route="settings.availability.index" icon="clock" label="面談設定" />
 

@@ -8,6 +8,7 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureActiveLearning;
 use App\Http\Middleware\EnsureUserRole;
+use App\Http\Middleware\EnsureUserRoleBeforeBindings;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
@@ -99,6 +100,7 @@ class Kernel extends HttpKernel
         'precognitive' => HandlePrecognitiveRequests::class,
         'resolve-default-enrollment' => ResolveDefaultEnrollment::class,
         'role' => EnsureUserRole::class,
+        'role-before-bindings' => EnsureUserRoleBeforeBindings::class,
         'signed' => ValidateSignature::class,
         'start-learning-session' => StartLearningSession::class,
         'throttle' => ThrottleRequests::class,

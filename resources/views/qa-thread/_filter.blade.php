@@ -10,9 +10,13 @@
     $keyword = $filters['keyword'] ?? '';
     $indexRoute ??= 'qa-board.index';
     $publishedStatus ??= \App\Enums\CertificationStatus::Published;
+    // 引数なしの array_filter() はキーワード "0" も落とすため、未指定(null / 空文字)だけを除く
+    $isFilled = fn ($value) => $value !== null && $value !== '';
 @endphp
 
 <form novalidate method="GET" action="{{ route($indexRoute) }}" class="flex flex-wrap items-center gap-3" id="qa-board-filter-form">
+    {{-- Enter での送信は先頭の送信ボタンが使われるため、現在の状態を保つ画面外のボタンを最初に置く --}}
+    <button type="submit" name="status" value="{{ $currentStatus }}" class="sr-only" tabindex="-1" aria-hidden="true">検索</button>
     <input type="hidden" name="certification_id" value="{{ $currentCertId }}">
     <input type="hidden" name="status" value="{{ $currentStatus }}" data-filter-status>
 
@@ -35,7 +39,7 @@
     {{-- certification chips --}}
     <div class="flex flex-wrap items-center gap-2">
         <a
-            href="{{ route($indexRoute, array_filter(['status' => $currentStatus, 'keyword' => $keyword])) }}"
+            href="{{ route($indexRoute, array_filter(['status' => $currentStatus, 'keyword' => $keyword], $isFilled)) }}"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition {{ $currentCertId === '' ? 'bg-primary-50 border-primary-300 text-primary-800 font-semibold' : 'bg-white border-default text-ink-700 hover:border-primary-200' }}"
             aria-pressed="{{ $currentCertId === '' ? 'true' : 'false' }}"
         >
@@ -44,7 +48,7 @@
         @foreach ($certifications as $cert)
             @php $active = $currentCertId === $cert->id; @endphp
             <a
-                href="{{ route($indexRoute, array_filter(['certification_id' => $active ? null : $cert->id, 'status' => $currentStatus, 'keyword' => $keyword])) }}"
+                href="{{ route($indexRoute, array_filter(['certification_id' => $active ? null : $cert->id, 'status' => $currentStatus, 'keyword' => $keyword], $isFilled)) }}"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition {{ $active ? 'bg-primary-50 border-primary-300 text-primary-800 font-semibold' : 'bg-white border-default text-ink-700 hover:border-primary-200' }}"
                 aria-pressed="{{ $active ? 'true' : 'false' }}"
             >

@@ -3,6 +3,11 @@
 @section('title', '回答を編集')
 
 @section('content')
+    @php
+        // 配列などの不正な入力は再表示せず、保存済みの本文を表示する
+        $bodyValue = is_string(old('body')) ? old('body') : $reply->body;
+    @endphp
+
     {{--
         回答編集フォーム。本文のみ更新する専用ページ。
         構成: パンくず → カード（見出し + 本文 textarea + 更新/キャンセル）。
@@ -35,7 +40,7 @@
                 name="body"
                 label="回答本文"
                 :rows="6"
-                :value="old('body', $reply->body)"
+                :value="$bodyValue"
                 :error="$errors->first('body')"
                 :maxlength="5000"
                 :required="true"
