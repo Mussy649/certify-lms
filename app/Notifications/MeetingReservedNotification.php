@@ -34,8 +34,8 @@ final class MeetingReservedNotification extends BusinessNotification
         return $this->meeting->id;
     }
 
-    protected function url(): string
+    protected function routeName(): string
     {
-        return route('meetings.show', $this->resourceId());
+        return 'meetings.show';
     }
 }

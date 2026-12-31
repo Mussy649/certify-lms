@@ -7,6 +7,7 @@ namespace App\Notifications;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use UnexpectedValueException;
 
 /**
  * 業務イベントをアプリ内通知とメールで知らせる通知の基底クラス。
@@ -31,8 +32,8 @@ abstract class BusinessNotification extends Notification
     /** 遷移先の対象 ID */
     abstract protected function resourceId(): string;
 
-    /** メールのボタンから開く URL */
-    abstract protected function url(): string;
+    /** メールのボタンから開くルート名。パラメータには resourceId() を渡す */
+    abstract protected function routeName(): string;
 
     /**
      * メール本文の行。アプリ内通知と内容を変える場合は上書きする。
@@ -78,6 +79,27 @@ abstract class BusinessNotification extends Notification
         return $mail
             ->action('内容を確認する', $this->url())
             ->salutation('Certify LMS 運営チーム');
+    }
+
+    /**
+     * メールのボタンから開く絶対 URL。受信者が開くリンクのため、操作したリクエストの Host は使わず、
+     * APP_URL にルートのパスをつなげる。
+     *
+     * @throws UnexpectedValueException APP_URL が http(s) の絶対 URL でない(そのメールは送らない)
+     */
+    private function url(): string
+    {
+        $root = rtrim((string) config('app.url'), '/');
+        $parts = parse_url($root);
+
+        if (! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            || ($parts['host'] ?? '') === ''
+            || isset($parts['query'])
+            || isset($parts['fragment'])) {
+            throw new UnexpectedValueException('APP_URL must be an absolute http(s) URL（APP_URL が不正です）');
+        }
+
+        return $root.route($this->routeName(), $this->resourceId(), false);
     }
 
     /** 改行や連続する空白をまとめ、長い文章は切り詰める */

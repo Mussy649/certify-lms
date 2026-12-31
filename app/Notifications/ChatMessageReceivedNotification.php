@@ -33,8 +33,8 @@ final class ChatMessageReceivedNotification extends BusinessNotification
         return $this->chatMessage->chat_room_id;
     }
 
-    protected function url(): string
+    protected function routeName(): string
     {
-        return route('chat.show', $this->resourceId());
+        return 'chat.show';
     }
 }

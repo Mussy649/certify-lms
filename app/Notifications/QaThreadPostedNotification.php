@@ -38,8 +38,8 @@ final class QaThreadPostedNotification extends BusinessNotification
         return $this->thread->id;
     }
 
-    protected function url(): string
+    protected function routeName(): string
     {
-        return route('qa-board.show', $this->resourceId());
+        return 'qa-board.show';
     }
 }
