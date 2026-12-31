@@ -6,6 +6,7 @@ namespace App\Exceptions\Notification;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -22,7 +23,7 @@ final class NotificationPersistenceException extends HttpException
     }
 
     /**
-     * HTML では入力内容を保持して直前の画面へ戻す。
+     * HTML では入力内容を保持して、操作した業務画面へ戻す。
      *
      * @return RedirectResponse|false false の場合は共通の例外処理(500 の JSON)に任せる
      */
@@ -32,6 +33,30 @@ final class NotificationPersistenceException extends HttpException
             return false;
         }
 
-        return redirect()->back()->withInput()->with('error', $this->getMessage());
+        return redirect()->to($this->returnUrl($request))->withInput()->with('error', $this->getMessage());
+    }
+
+    /**
+     * 戻り先はサーバー側でルートから組み立てる。Referer / セッションの直前 URL は、クエリを除いて
+     * その画面と一致する場合だけ使う(絞り込み条件を保つため)。外部や別画面の URL には移動しない。
+     */
+    private function returnUrl(Request $request): string
+    {
+        $screen = $this->operationScreen($request);
+        $previous = url()->previous($screen);
+
+        return Str::before($previous, '?') === $screen ? $previous : $screen;
+    }
+
+    private function operationScreen(Request $request): string
+    {
+        return match ($request->route()?->getName()) {
+            'chat.storeMessage' => route('chat.show', $request->route('room')),
+            'qa-board.store' => route('qa-board.create'),
+            'qa-board.replies.store' => route('qa-board.show', $request->route('thread')),
+            'meetings.store' => route('meetings.create', $request->route('enrollment')),
+            'meetings.cancel' => route('meetings.show', $request->route('meeting')),
+            default => route('dashboard.index'),
+        };
     }
 }
