@@ -9,6 +9,7 @@ use App\Exceptions\QaThread\QaThreadCertificationUnavailableException;
 use App\Models\Certification;
 use App\Models\QaThread;
 use App\Models\User;
+use App\Services\NotificationDispatchService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,6 +17,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class StoreAction
 {
+    public function __construct(
+        private readonly NotificationDispatchService $notificationDispatcher,
+    ) {}
+
     /**
      * @param array{certification_id: string, title: string, body: string} $validated
      *
@@ -35,13 +40,17 @@ final class StoreAction
                 throw new QaThreadCertificationUnavailableException;
             }
 
-            return QaThread::create([
+            $thread = QaThread::create([
                 'certification_id' => $certification->id,
                 'user_id' => $author->id,
                 'title' => $validated['title'],
                 'body' => $validated['body'],
                 'status' => QaThreadStatus::Open,
             ]);
+
+            $this->notificationDispatcher->qaThreadPosted($thread);
+
+            return $thread;
         });
     }
 }

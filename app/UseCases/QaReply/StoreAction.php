@@ -8,6 +8,7 @@ use App\Exceptions\QaThread\QaThreadCertificationUnavailableException;
 use App\Models\QaReply;
 use App\Models\QaThread;
 use App\Models\User;
+use App\Services\NotificationDispatchService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,10 @@ use Illuminate\Support\Facades\Gate;
 final class StoreAction
 {
     use LocksThreadForReply;
+
+    public function __construct(
+        private readonly NotificationDispatchService $notificationDispatcher,
+    ) {}
 
     /**
      * @param array{body: string} $validated
@@ -33,10 +38,14 @@ final class StoreAction
             $locked = $this->lockThreadForReply($actor, $thread);
             Gate::forUser($actor)->authorize('create', [QaReply::class, $locked]);
 
-            return $locked->replies()->create([
+            $reply = $locked->replies()->create([
                 'user_id' => $actor->id,
                 'body' => $validated['body'],
             ]);
+
+            $this->notificationDispatcher->qaReplyPosted($reply);
+
+            return $reply;
         });
     }
 }

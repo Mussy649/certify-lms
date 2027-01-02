@@ -1,12 +1,13 @@
 {{--
     タブナビ。タブを横並び表示し、選択中のタブに下線を付ける。
-    props: tabs([キー => 表示名] の配列)・active(選択中キー、未指定は URL クエリから判定)・param(URL クエリ名)。
+    props: tabs([キー => 表示名] の配列)・active(選択中キー、未指定は URL クエリから判定)・param(URL クエリ名)・reset(タブ切替時に引き継がないクエリ名の配列、任意)。
     各タブは ?param=キー へのリンクで、クリックするとそのページに遷移して切替わる(JS なし)。
 --}}
 @props([
     'tabs' => [],
     'active' => null,
     'param' => 'tab',
+    'reset' => [],
 ])
 
 @php
@@ -18,7 +19,8 @@
         @foreach ($tabs as $key => $label)
             @php
                 $isActive = (string) $active === (string) $key;
-                $url = request()->fullUrlWithQuery([$param => $key]);
+                // null を指定したクエリは URL から除かれる
+                $url = request()->fullUrlWithQuery([...array_fill_keys($reset, null), $param => $key]);
             @endphp
             <a
                 href="{{ $url }}"

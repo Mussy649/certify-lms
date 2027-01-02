@@ -3,6 +3,11 @@
     構成: 本文 textarea(文字数上限あり) → 補足文 + 送信ボタン。
     フロント挙動: 通常の POST 送信に加え、素の JS が ⌘/Ctrl + Enter での送信や送信後の追記を扱う(data-chat-composer フック)。
 --}}
+@php
+    // 送信に失敗して戻った場合は入力内容を復元する(配列などの不正な値は使わない)
+    $oldBody = is_string(old('body')) ? old('body') : null;
+@endphp
+
 <form novalidate
     method="POST"
     action="{{ route('chat.storeMessage', $room) }}"
@@ -13,6 +18,7 @@
 
     <x-form.textarea
         name="body"
+        :value="$oldBody"
         rows="2"
         maxlength="2000"
         placeholder="メッセージを入力... (Enter で改行 / ⌘ + Enter または Ctrl + Enter で送信)"
